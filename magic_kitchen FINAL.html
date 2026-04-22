@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧙‍♀️ Магічна Кухня - Гра для дітей</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #0f0326 0%, #0d1b4b 55%, #0a1628 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Зірки на фоні */
+        .stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        /* Головна сторінка (вибір рівня) */
+        .menu-screen {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .menu-screen h1 {
+            color: #ffd700;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #ff9500, 0 0 40px #ff6a00;
+            letter-spacing: 2px;
+        }
+
+        .menu-screen p {
+            color: #c9a0dc;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .level-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .level-btn {
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .level-btn-1 {
+            background: linear-gradient(135deg, #059669, #10b981);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .level-btn-2 {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .level-btn-3 {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .level-btn small {
+            display: block;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Ігровий екран */
+        .game-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 16px 12px 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            color: #ffd700;
+            font-size: 1.7rem;
+            text-shadow: 0 0 20px #ff9500, 0 0 40px #ff6a00;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            color: #c9a0dc;
+            font-size: 0.8rem;
+            margin-top: 3px;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            z-index: 2;
+        }
+
+        .score-badge {
+            background: rgba(255, 215, 0, 0.15);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 6px 12px;
+            color: #ffd700;
+            font-size: 0.9rem;
+            font-weight: bold;
+            backdrop-filter: blur(4px);
+        }
+
+        .streak-badge {
+            background: rgba(251, 146, 60, 0.15);
+            border: 2px solid #fb923c;
+            border-radius: 20px;
+            padding: 6px 12px;
+            color: #fb923c;
+            font-size: 0.9rem;
+            font-weight: bold;
+            backdrop-filter: blur(4px);
+        }
+
+        .back-btn {
+            background: rgba(139, 92, 246, 0.3);
+            border: 2px solid #9333ea;
+            border-radius: 20px;
+            padding: 6px 12px;
+            color: #c9a0dc;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .emoji-card {
+            background: rgba(255, 215, 0, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 16px;
+            padding: 16px 20px;
+            min-width: 180px;
+            text-align: center;
+            margin-bottom: 14px;
+            z-index: 1;
+            backdrop-filter: blur(8px);
+            animation: bounce 2.5s ease-in-out infinite;
+        }
+
+        .emoji-card .emoji {
+            font-size: 4rem;
+            line-height: 1;
+        }
+
+        .emoji-card .text {
+            color: #93c5fd;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 6px;
+            letter-spacing: 2px;
+        }
+
+        /* Казан */
+        .cauldron {
+            position: relative;
+            margin-bottom: 8px;
+            z-index: 1;
+        }
+
+        .fire {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+            margin-bottom: -6px;
+        }
+
+        .flame {
+            font-size: 1.4rem;
+            animation: flame 0.8s ease-in-out infinite;
+        }
+
+        .pot-body {
+            width: min(260px, 55vw);
+            background: radial-gradient(ellipse at 40% 35%, #2d1b69 0%, #1a0a3e 60%, #0d0520 100%);
+            border: 4px solid #6b21a8;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 12px 10px;
+            box-shadow: 0 0 30px rgba(147, 51, 234, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.6);
+            position: relative;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .pot-body.wrong {
+            border-color: #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.6);
+            animation: shake 0.6s;
+        }
+
+        .pot-body.shake {
+            animation: shake 0.6s;
+        }
+
+        .placeholder {
+            color: rgba(200, 180, 255, 0.35);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .syllable {
+            background: linear-gradient(135deg, #7c3aed, #db2777);
+            color: white;
+            border-radius: 10px;
+            padding: 7px 11px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            box-shadow: 0 0 12px rgba(219, 39, 119, 0.6);
+            animation: popIn 0.25s ease-out;
+        }
+
+        .pot-rim {
+            height: 14px;
+            background: linear-gradient(180deg, #6b21a8, #4a1772);
+            border-radius: 4px 4px 0 0;
+            margin-top: -2px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .pot-bottom {
+            height: 28px;
+            background: linear-gradient(180deg, #3b0764, #1e0438);
+            border-radius: 0 0 50% 50% / 0 0 100% 100%;
+            border: 4px solid #6b21a8;
+            border-top: none;
+        }
+
+        .pot-handles {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 30px;
+        }
+
+        .handle {
+            width: 10px;
+            height: 22px;
+            background: linear-gradient(180deg, #4a1772, #2d0f47);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* Кнопки складів */
+        .syllables-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 340px;
+            z-index: 1;
+            margin-top: 4px;
+        }
+
+        .syllables-hint {
+            width: 100%;
+            text-align: center;
+            color: rgba(200, 180, 255, 0.5);
+            font-size: 0.75rem;
+            margin-bottom: -2px;
+        }
+
+        .syl-btn {
+            padding: 11px 17px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            border: 3px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.15s;
+            letter-spacing: 1px;
+        }
+
+        .syl-btn:hover {
+            transform: scale(1.12) rotate(-2deg);
+            filter: brightness(1.2);
+        }
+
+        .syl-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Успіх */
+        .success-panel {
+            text-align: center;
+            margin-bottom: 14px;
+            z-index: 1;
+            animation: popIn 0.4s ease-out;
+        }
+
+        .success-title {
+            font-size: 1.6rem;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .success-words {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 8px 20px;
+            display: inline-block;
+        }
+
+        .word-ua {
+            color: #a78bfa;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .word-en {
+            color: #60a5fa;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .success-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .success-btn {
+            padding: 9px 18px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 22px;
+            color: white;
+            transition: transform 0.1s;
+        }
+
+        .success-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-speak {
+            background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #15803d, #16a34a);
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4);
+        }
+
+        /* Похвала */
+        .praise-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            cursor: pointer;
+        }
+
+        .praise-content {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            width: 90%;
+            max-width: 320px;
+            animation: praiseBounce 0.6s ease-out, praiseGlow 1s ease-in-out infinite;
+            box-shadow: 0 10px 50px rgba(255, 215, 0, 0.6);
+            position: relative;
+            z-index: 201;
+        }
+
+        .praise-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: background 0.2s;
+        }
+
+        .praise-close:hover {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .praise-emoji {
+            font-size: clamp(2rem, 10vw, 5rem);
+            margin-bottom: 15px;
+            animation: bounce 1s ease-in-out infinite;
+            display: block;
+        }
+
+        .praise-text {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: bold;
+            color: #1f0e4d;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.5);
+            word-break: break-word;
+        }
+
+        .praise-subtext {
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+            color: #3d1d7e;
+            font-weight: 600;
+            margin-bottom: 20px;
+            word-break: break-word;
+        }
+
+        .praise-streak {
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            color: #2d0f47;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+            padding: 10px 20px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        /* Анімації */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) }
+            50% { transform: translateY(-6px) }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) }
+            20%, 60% { transform: translateX(-9px) }
+            40%, 80% { transform: translateX(9px) }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0 }
+            60% { transform: scale(1.15) }
+            100% { transform: scale(1); opacity: 1 }
+        }
+
+        @keyframes flame {
+            0%, 100% { transform: scaleX(1) scaleY(1) }
+            50% { transform: scaleX(1.15) scaleY(0.92) }
+        }
+
+        @keyframes praiseBounce {
+            0%, 100% { transform: scale(1) }
+            50% { transform: scale(1.1) }
+        }
+
+        @keyframes praiseGlow {
+            0%, 100% { box-shadow: 0 10px 50px rgba(255, 215, 0, 0.5) }
+            50% { box-shadow: 0 10px 50px rgba(255, 215, 0, 0.9) }
+        }
+
+        /* Конфеті */
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            border-radius: 50%;
+            animation: fallDown 3s ease-in forwards;
+        }
+
+        @keyframes fallDown {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Індикатор прогресу */
+        .progress-dots {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 10px;
+            z-index: 1;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 300px;
+        }
+
+        .progress-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: background 0.3s;
+        }
+
+        .progress-dot.current {
+            background: #ffd700;
+        }
+
+        .progress-dot.done {
+            background: #6d28d9;
+        }
+
+        /* Word slots */
+        .word-slots {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            z-index: 1;
+        }
+
+        .slot {
+            width: 36px;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.15);
+            transition: background 0.3s;
+        }
+
+        .slot.filled {
+            background: #7c3aed;
+            box-shadow: 0 0 8px #7c3aed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Фон зі зірками -->
+    <div class="stars" id="stars"></div>
+
+    <!-- Меню (вибір рівня) -->
+    <div class="menu-screen" id="menu">
+        <h1>🧙‍♀️ Магічна Кухня</h1>
+        <p>Вибери рівень складності:</p>
+        <div class="level-buttons">
+            <button class="level-btn level-btn-1" onclick="startGame(1)">
+                ⭐ РІВЕНЬ 1 - ЛЕГКО
+                <small>(30 слів)</small>
+            </button>
+            <button class="level-btn level-btn-2" onclick="startGame(2)">
+                ⭐⭐ РІВЕНЬ 2 - СЕРЕДНЬО
+                <small>(36 слів)</small>
+            </button>
+            <button class="level-btn level-btn-3" onclick="startGame(3)">
+                ⭐⭐⭐ РІВЕНЬ 3 - СКЛАДНО
+                <small>(35 слів)</small>
+            </button>
+        </div>
+    </div>
+
+    <!-- Ігровий екран -->
+    <div class="game-screen" id="game">
+        <div class="header">
+            <h1>🧙‍♀️ Магічна Кухня</h1>
+            <p id="levelName"></p>
+        </div>
+
+        <div class="top-bar">
+            <div class="score-badge">⭐ <span id="score">0</span></div>
+            <div class="streak-badge">🔥 <span id="streak">0</span></div>
+            <button class="back-btn" onclick="backToMenu()">← Назад</button>
+        </div>
+
+        <div class="progress-dots" id="progressDots"></div>
+
+        <div class="emoji-card">
+            <div class="emoji" id="emoji">🐟</div>
+            <div class="text" id="english">FISH</div>
+        </div>
+
+        <div class="cauldron">
+            <div class="fire">
+                <div class="flame">🔥</div>
+                <div class="flame">🔥</div>
+                <div class="flame">🔥</div>
+            </div>
+            <div class="pot-body" id="potBody">
+                <div class="placeholder">Кидай склади сюди! ✨</div>
+            </div>
+            <div class="pot-rim"></div>
+            <div class="pot-bottom"></div>
+            <div class="pot-handles">
+                <div class="handle"></div>
+                <div class="handle"></div>
+                <div class="handle"></div>
+            </div>
+        </div>
+
+        <div id="successPanel" style="display: none;">
+            <div class="success-title">🎉 Чудово!</div>
+            <div class="success-words">
+                <span class="word-ua">🇺🇦 <span id="wordUA"></span></span>
+                <span style="color: rgba(255,255,255,0.4); margin: 0 8px;">=</span>
+                <span class="word-en">🇬🇧 <span id="wordEN"></span></span>
+            </div>
+            <div class="success-buttons">
+                <button class="success-btn btn-speak" onclick="speakWord()">🔊 Вимова</button>
+                <button class="success-btn btn-next" onclick="nextWord()">Далі ➡️</button>
+            </div>
+        </div>
+
+        <div class="syllables-container" id="syllablesContainer">
+            <div class="syllables-hint">↓ Натискай склади в правильному порядку ↓</div>
+        </div>
+
+        <div class="word-slots" id="wordSlots"></div>
+    </div>
+
+    <!-- Модаль похвали -->
+    <div class="praise-modal" id="praiseModal" style="display: none;" onclick="closePraise(event)">
+        <div class="praise-content" onclick="event.stopPropagation()">
+            <button class="praise-close" onclick="closePraise()">✕</button>
+            <div class="praise-emoji" id="praiseEmoji">🌟</div>
+            <div class="praise-text" id="praiseText">СУПЕР!</div>
+            <div class="praise-subtext" id="praiseSubtext">Ти зробив 10 слів!</div>
+            <div class="praise-streak">🔥 СЕРІЯ: <span id="praiseStreak">10</span> слів!</div>
+        </div>
+    </div>
+
+    <script>
+        // СЛОВА
+        const WORDS_LEVEL_1 = [
+{ syllables: ["РИ","БА"],       word:"РИБА",    english:"FISH",    emoji:"🐟" },
+  { syllables: ["МА","МА"],       word:"МАМА",    english:"MAMA",    emoji:"👩" },
+  { syllables: ["ТА","ТО"],       word:"ТАТО",    english:"DAD",     emoji:"👨" },
+  { syllables: ["ЖА","БА"],       word:"ЖАБА",    english:"FROG",    emoji:"🐸" },
+  { syllables: ["КІТ"],           word:"КІТ",     english:"CAT",     emoji:"🐱" },
+  { syllables: ["ЗІР","КА"],      word:"ЗІРКА",   english:"STAR",    emoji:"⭐" },
+  { syllables: ["СОН","ЦЕ"],      word:"СОНЦЕ",   english:"SUN",     emoji:"☀️" },
+  { syllables: ["КНИ","ГА"],      word:"КНИГА",   english:"BOOK",    emoji:"📚" },
+  { syllables: ["КВІ","ТКА"],     word:"КВІТКА",  english:"FLOWER",  emoji:"🌸" },
+  { syllables: ["ТРА","ВА"],      word:"ТРАВА",   english:"GRASS",   emoji:"🌿" },
+  { syllables: ["ЛИ","СА"],       word:"ЛИСА",    english:"FOX",     emoji:"🦊" },
+  { syllables: ["МИ","ША"],       word:"МИША",    english:"MOUSE",   emoji:"🐭" },
+  { syllables: ["РІ","ЧКА"],      word:"РІЧКА",   english:"RIVER",   emoji:"🌊" },
+  { syllables: ["ДІМ"],           word:"ДІМ",     english:"HOUSE",   emoji:"🏠" },
+  { syllables: ["ВІК","НО"],      word:"ВІКНО",   english:"WINDOW",  emoji:"🪟" },
+  { syllables: ["ДВЕ","РІ"],      word:"ДВЕРІ",   english:"DOOR",    emoji:"🚪" },
+  { syllables: ["ХЛІ","Б"],       word:"ХЛІБ",    english:"BREAD",   emoji:"🍞" },
+  { syllables: ["МА","СЛО"],      word:"МАСЛО",   english:"BUTTER",  emoji:"🧈" },
+  { syllables: ["ЧАЙ"],           word:"ЧАЙ",     english:"TEA",     emoji:"☕" },
+  { syllables: ["СІК"],           word:"СІК",     english:"JUICE",   emoji:"🧃" },
+  { syllables: ["ТРИ"],           word:"ТРИ",     english:"THREE",   emoji:"3️⃣" },
+  { syllables: ["ДВА"],           word:"ДВА",     english:"TWO",     emoji:"2️⃣" },
+  { syllables: ["П'ЯТЬ"],         word:"П'ЯТЬ",   english:"FIVE",    emoji:"5️⃣" },
+  { syllables: ["ШІС","ТЬ"],      word:"ШІСТЬ",   english:"SIX",     emoji:"6️⃣" },
+  { syllables: ["ДЕ","НЬ"],       word:"ДЕНЬ",    english:"DAY",     emoji:"☀️" },
+  { syllables: ["НІЧ"],           word:"НІЧ",     english:"NIGHT",   emoji:"🌙" },
+  { syllables: ["ГО","РА"],       word:"ГОРА",    english:"MOUNTAIN",emoji:"⛰️" },
+  { syllables: ["МО","РЕ"],       word:"МОРЕ",    english:"SEA",     emoji:"🌊" },
+  { syllables: ["КУ","Щ"],        word:"КУЩ",     english:"BUSH",    emoji:"🌲" },
+  { syllables: ["ЛУГ"],           word:"ЛУГ",     english:"MEADOW",  emoji:"🌾" },
+        ];
+
+        const WORDS_LEVEL_2 = [
+            { syllables: ["СО","БА","КА"],  word:"СОБАКА",  english:"DOG",     emoji:"🐶" },
+  { syllables: ["КО","РО","ВА"], word:"КОРОВА",  english:"COW",     emoji:"🐄" },
+  { syllables: ["СВИ","НЯ"],      word:"СВИНЯ",   english:"PIG",     emoji:"🐷" },
+  { syllables: ["ЯБ","ЛУ","КО"], word:"ЯБЛУКО",  english:"APPLE",   emoji:"🍎" },
+  { syllables: ["МО","ЛО","КО"], word:"МОЛОКО",  english:"MILK",    emoji:"🥛" },
+  { syllables: ["ДЕ","РЕ","ВО"], word:"ДЕРЕВО",  english:"TREE",    emoji:"🌳" },
+  { syllables: ["ПТА","Х"],      word:"ПТАХ",   english:"BIRD",    emoji:"🐦" },
+  { syllables: ["ВОВ","ЧИК"],    word:"ВОВЧИК",  english:"WOLF",    emoji:"🐺" },
+  { syllables: ["ЗАЙ","ЧИК"],    word:"ЗАЙЧИК",  english:"BUNNY",   emoji:"🐰" },
+  { syllables: ["КІ","НЬ"],       word:"КІНЬ",    english:"HORSE",   emoji:"🐴" },
+  { syllables: ["БА","НАН"],    word:"БАНАН",  english:"BANANA",  emoji:"🍌" },
+  { syllables: ["ЛИ","МОН"],     word:"ЛИМОН",   english:"LEMON",   emoji:"🍋" },
+  { syllables: ["МАН","ДА","РИН"],word:"МАНДАРИН",english:"MANDARIN",emoji:"🍊" },
+  { syllables: ["МО","РК","ВА"], word:"МОРКВА",  english:"CARROT",  emoji:"🥕" },
+  { syllables: ["БУ","РЯК"],      word:"БУРЯК",   english:"BEET",    emoji:"🫒" },
+  { syllables: ["ТО","МА","ТИ"], word:"ТОМАТИ",  english:"TOMATO",  emoji:"🍅" },
+  { syllables: ["О","ГІ","РОК"], word:"ОГІРОК",  english:"CUCUMBER",emoji:"🥒" },
+  { syllables: ["СТІ","ЛЬ"],      word:"СТІЛЬ",   english:"TABLE",   emoji:"🪑" },
+  { syllables: ["КРІ","СЛО"],     word:"КРІСЛО",  english:"CHAIR",   emoji:"🪑" },
+  { syllables: ["СО","РО","ЧКА"], word:"СОРОЧКА",english:"SHIRT",   emoji:"👕" },
+  { syllables: ["ШТА","НИ"],      word:"ШТАНИ",   english:"PANTS",   emoji:"👖" },
+  { syllables: ["КА","ПЕ","ЛУХ"], word:"КАПЕЛЮХ",english:"HAT",     emoji:"🎩" },
+  { syllables: ["ВЗУ","ТТЯ"],     word:"ВЗУТТЯ",  english:"SHOE",    emoji:"👟" },
+  { syllables: ["ША","ЛИК"],      word:"ШАЛИК",   english:"SCARF",   emoji:"🧣" },
+  { syllables: ["СИ","НІЙ"],      word:"СИНІЙ",   english:"BLUE",    emoji:"🔵" },
+  { syllables: ["ЖОВ","ТИЙ"],     word:"ЖОВТИЙ", english:"YELLOW",  emoji:"🟡" },
+  { syllables: ["БІ","ЛИЙ"],      word:"БІЛИЙ",   english:"WHITE",   emoji:"⚪" },
+  { syllables: ["ЧОР","НИЙ"],     word:"ЧОРНИЙ",  english:"BLACK",   emoji:"⚫" },
+  { syllables: ["ШКО","ЛА"],      word:"ШКОЛА",   english:"SCHOOL",  emoji:"🏫" },
+  { syllables: ["ПА","РТА"],      word:"ПАРТА",   english:"DESK",    emoji:"🪑" },
+  { syllables: ["РУ","ЧКА"],      word:"РУЧКА",   english:"PEN",     emoji:"🖊️" },
+  { syllables: ["М'ЯЧ"],          word:"М'ЯЧ",    english:"BALL",    emoji:"⚽" },
+  { syllables: ["ТА","НЕЦь"],     word:"ТАНЕЦЬ",  english:"DANCE",   emoji:"💃" },
+  { syllables: ["ВЕС","НА"],      word:"ВЕСНА",   english:"SPRING",  emoji:"🌷" },
+  { syllables: ["ЛІ","ТО"],       word:"ЛІТО",    english:"SUMMER",  emoji:"☀️" },
+  { syllables: ["О","СІ","НЬ"],   word:"ОСІНЬ",   english:"AUTUMN",  emoji:"🍂" },
+  { syllables: ["ЗИ","МА"],       word:"ЗИМА",    english:"WINTER",  emoji:"❄️" },
+        ];
+
+        const WORDS_LEVEL_3 = [
+             { syllables: ["ЗЕ","ЛЕ","НИЙ"], word:"ЗЕЛЕНИЙ",english:"GREEN",   emoji:"🟢" },
+  { syllables: ["РО","ЗО","ВИЙ"], word:"РОЗОВИЙ",english:"PINK",    emoji:"🩷" },
+  { syllables: ["ЧЕ","РВО","НИЙ"],word:"ЧЕРВОНИЙ",english:"RED",     emoji:"🔴" },
+  { syllables: ["ЧО","ТИ","РИ"], word:"ЧОТИРИ",  english:"FOUR",    emoji:"4️⃣" },
+  { syllables: ["СІ","М"],        word:"СІМ",   english:"SEVEN",   emoji:"7️⃣" },
+  { syllables: ["ВІ","СІМ"],      word:"ВІСІМ",   english:"EIGHT",   emoji:"8️⃣" },
+  { syllables: ["ДЕ","В'ЯТЬ"],    word:"ДЕВ'ЯТЬ",english:"NINE",    emoji:"9️⃣" },
+  { syllables: ["ДЕ","СЯТЬ"],     word:"ДЕСЯТЬ",  english:"TEN",     emoji:"🔟" },
+  { syllables: ["О","ДИН"],       word:"ОДИН",    english:"ONE",     emoji:"1️⃣" },
+  { syllables: ["ПО","НЕ","ДІ","ЛОК"],word:"ПОНЕДІЛОК",english:"MONDAY", emoji:"📅" },
+  { syllables: ["ВІВ","ТО","РОК"], word:"ВІВТОРОК",english:"TUESDAY",emoji:"📅" },
+  { syllables: ["СЕ","РЕ","ДА"],  word:"СЕРЕДА",  english:"WEDNESDAY",emoji:"📅" },
+  { syllables: ["ЧЕТ","ВЕР"],     word:"ЧЕТВЕР",  english:"THURSDAY",emoji:"📅" },
+  { syllables: ["П'ЯТ","НИ","ЦЯ"],word:"ПЯТНИЦЯ",english:"FRIDAY",  emoji:"📅" },
+  { syllables: ["СУ","БО","ТА"], word:"СУБОТА",  english:"SATURDAY",emoji:"📅" },
+  { syllables: ["НЕ","ДІ","ЛЯ"], word:"НЕДІЛЯ",  english:"SUNDAY",  emoji:"📅" },
+  { syllables: ["МА","ШИ","НА"],  word:"МАШИНА",  english:"CAR",     emoji:"🚗" },
+  { syllables: ["БА","БУ","СЯ"],  word:"БАБУСЯ",  english:"BABUSHKA",emoji:"👵" },
+  { syllables: ["КУХ","НЯ"],      word:"КУХНЯ",   english:"KITCHEN", emoji:"🍳" },
+  { syllables: ["ТА","РІ","ЛКА"], word:"ТАРІЛКА",english:"PLATE",   emoji:"🍽️" },
+  { syllables: ["О","ЛІ","ВЕЦь"], word:"ОЛІВЕЦЬ",english:"PENCIL",  emoji:"✏️" },
+  { syllables: ["ЗО","ШИТ"],      word:"ЗОШИТ",english:"NOTEBOOK",emoji:"📔" },
+  { syllables: ["УЧЕ","НИ","ЦЯ"], word:"УЧЕНИЦЯ",  english:"STUDENT", emoji:"👨‍🎓" },
+  { syllables: ["КУ","ЛА","К"],   word:"КУЛАК",  english:"FIST",    emoji:"✊" },
+  { syllables: ["ГО","ЛО","ВА"],  word:"ГОЛОВА",  english:"HEAD",    emoji:"🧠" },
+  { syllables: ["ГУ","МА","КИ"],   word:"ГУМАКИ",   english:"GLOVES",  emoji:"🧤" },
+  { syllables: ["РА","ДІС","ТЬ"], word:"РАДІСТЬ",english:"JOY",     emoji:"😊" },
+  { syllables: ["СМУ","ТОК"],     word:"СМУТОК",  english:"SADNESS", emoji:"😢" },
+  { syllables: ["МО","ЛО","ТОК"], word:"МОЛОТОК",english:"HAMMER",  emoji:"🔨" },
+  { syllables: ["НІ","ГО","ТЬ"],  word:"НІГОТЬ",  english:"NAIL",    emoji:"💅" },
+  { syllables: ["БЕ","РЕ","Г"],   word:"БЕРЕГ",  english:"BEACH",   emoji:"🏖️" },
+  { syllables: ["ХМА","РА"],      word:"ХМАРА",   english:"CLOUD",   emoji:"☁️" },
+  { syllables: ["БД","ЖО","ЛА"],  word:"БДЖОЛА", english:"BEE",     emoji:"🐝" },
+  { syllables: ["МЕ","ТЕ","ЛИК"], word:"МЕТЕЛИК",english:"BUTTERFLY",emoji:"🦋" },
+  { syllables: ["ВА","ГОН"],      word:"ВАГОН",   english:"WAGON",   emoji:"🚂" },
+  { syllables: ["КА","НА", "ВА"], word:"КАНАВА",    english:"DITCH",   emoji:"⬇️" },
+        ];
+
+        const PRAISES = [
+            {emoji: "🌟", text: "СУПЕР!", subtext: "Ти зробив 10 слів!"},
+            {emoji: "🎉", text: "ЧУДОВО!", subtext: "10 слів прочитано!"},
+            {emoji: "👏", text: "МОЛОДЕЦЬ!", subtext: "Ти потрапив у 10!"},
+            {emoji: "⭐", text: "БЛИСКУЧО!", subtext: "10 правильних слів!"},
+            {emoji: "🚀", text: "МАГІЧНО!", subtext: "Ти робиш прогрес!"},
+            {emoji: "💪", text: "ПОТУЖНО!", subtext: "10 слів - легко!"},
+            {emoji: "🏆", text: "ЧЕМПІОН!", subtext: "Ти лідер читання!"},
+            {emoji: "✨", text: "МАГІЧНО!", subtext: "10 магічних слів!"},
+            {emoji: "🎯", text: "ВЛУЧНО!", subtext: "Ідеально прочитано!"},
+            {emoji: "💎", text: "ДОРОГОЦІННО!", subtext: "Твої знання коштують!"},
+        ];
+
+        const COLORS = [
+            ["#7c3aed","#4f1d96"],
+            ["#db2777","#9d174d"],
+            ["#0891b2","#164e63"],
+            ["#059669","#064e3b"],
+            ["#d97706","#78350f"],
+            ["#dc2626","#7f1d1d"],
+        ];
+
+        // СТАН ГРИ
+        let currentLevel = null;
+        let words = [];
+        let currentWordIdx = 0;
+        let currentWord = null;
+        let score = 0;
+        let streak = 0;
+        let placed = [];
+        let shuffled = [];
+        let usedIdxs = [];
+        let success = false;
+
+        // ЗІРКИ НА ФОНІ
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 28; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = (Math.random() * 2.5 + 1) + 'px';
+                star.style.height = star.style.width;
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // СТАРТ ГАМИ
+        function startGame(level) {
+            currentLevel = level;
+            if (level === 1) {
+                words = WORDS_LEVEL_1;
+                document.getElementById('levelName').textContent = 'Рівень 1: ЛЕГКО';
+            } else if (level === 2) {
+                words = WORDS_LEVEL_2;
+                document.getElementById('levelName').textContent = 'Рівень 2: СЕРЕДНЬО';
+            } else {
+                words = WORDS_LEVEL_3;
+                document.getElementById('levelName').textContent = 'Рівень 3: СКЛАДНО';
+            }
+
+            score = 0;
+            streak = 0;
+            usedIdxs = [];
+            currentWordIdx = 0;
+
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('game').classList.add('active');
+
+            renderProgressDots();
+            loadNewWord();
+        }
+
+        // ЗАГРУЗИТИ НОВЕ СЛОВО
+        function loadNewWord() {
+            let newIdx;
+            if (usedIdxs.length >= words.length) {
+                usedIdxs = [];
+                newIdx = Math.floor(Math.random() * words.length);
+            } else {
+                do {
+                    newIdx = Math.floor(Math.random() * words.length);
+                } while (usedIdxs.includes(newIdx));
+                usedIdxs.push(newIdx);
+            }
+
+            currentWordIdx = newIdx;
+            currentWord = words[newIdx];
+            placed = [];
+            success = false;
+
+            shuffled = currentWord.syllables.map((s, i) => ({ s, i }));
+            for (let k = shuffled.length - 1; k > 0; k--) {
+                const j = Math.floor(Math.random() * (k + 1));
+                [shuffled[k], shuffled[j]] = [shuffled[j], shuffled[k]];
+            }
+
+            document.getElementById('emoji').textContent = currentWord.emoji;
+            document.getElementById('english').textContent = currentWord.english;
+            document.getElementById('successPanel').style.display = 'none';
+            document.getElementById('syllablesContainer').style.display = 'flex';
+            document.getElementById('wordSlots').style.display = 'flex';
+
+            renderPotBody();
+            renderSyllables();
+            renderWordSlots();
+            renderProgressDots();
+        }
+
+        // РЕНДЕР СКЛАДІВ
+        function renderSyllables() {
+            const container = document.getElementById('syllablesContainer');
+            
+            // Очистити контейнер
+            container.innerHTML = '';
+            
+            // Додати підказку
+            const hint = document.createElement('div');
+            hint.className = 'syllables-hint';
+            hint.textContent = '↓ Натискай склади в правильному порядку ↓';
+            container.appendChild(hint);
+
+            // Фільтрувати тільки доступні (не використані) склади
+            const available = shuffled.filter(it => !placed.some(p => p.i === it.i));
+
+            // Якщо всі склади використані, не показуй кнопки
+            if (available.length === 0) return;
+
+            // Додати кнопки для кожного доступного складу
+            available.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'syl-btn';
+                btn.textContent = item.s;
+                const ci = item.i % COLORS.length;
+                btn.style.background = `linear-gradient(135deg, ${COLORS[ci][0]}, ${COLORS[ci][1]})`;
+                btn.style.boxShadow = `0 5px 18px rgba(0,0,0,0.35), 0 0 12px ${COLORS[ci][0]}55`;
+                btn.onclick = () => clickSyllable(item);
+                container.appendChild(btn);
+            });
+        }
+
+        // КЛІК НА СКЛАД
+        function clickSyllable(item) {
+            if (success) return;
+
+            if (item.i !== placed.length) {
+                document.getElementById('potBody').classList.add('wrong');
+                setTimeout(() => {
+                    document.getElementById('potBody').classList.remove('wrong');
+                    placed = [];
+                    renderPotBody();
+                    renderSyllables();
+                }, 700);
+                return;
+            }
+
+            placed.push(item);
+            renderPotBody();
+            renderSyllables();
+            renderWordSlots();
+
+            if (placed.length === currentWord.syllables.length) {
+                success = true;
+                const newScore = score + 1;
+                const newStreak = streak + 1;
+                score = newScore;
+                streak = newStreak;
+
+                document.getElementById('score').textContent = score;
+                document.getElementById('streak').textContent = streak;
+                
+                // Приховати склади та слоти слова
+                document.getElementById('syllablesContainer').style.display = 'none';
+                document.getElementById('wordSlots').style.display = 'none';
+
+                if (newStreak % 10 === 0) {
+                    showPraise();
+                }
+
+                document.getElementById('wordUA').textContent = currentWord.word;
+                document.getElementById('wordEN').textContent = currentWord.english;
+                document.getElementById('successPanel').style.display = 'block';
+
+                speakWord();
+            }
+        }
+
+        // РЕНДЕР КАЗАНУ
+        function renderPotBody() {
+            const pot = document.getElementById('potBody');
+            if (placed.length === 0) {
+                pot.innerHTML = '<div class="placeholder">Кидай склади сюди! ✨</div>';
+                return;
+            }
+
+            pot.innerHTML = placed.map(p => `<div class="syllable">${p.s}</div>`).join('');
+        }
+
+        // РЕНДЕР СЛОТІВ СЛОВА
+        function renderWordSlots() {
+            const slots = document.getElementById('wordSlots');
+            slots.innerHTML = currentWord.syllables.map((_, i) => `
+                <div class="slot ${i < placed.length ? 'filled' : ''}"></div>
+            `).join('');
+        }
+
+        // РЕНДЕР ПРОГРЕСУ
+        function renderProgressDots() {
+            const dots = document.getElementById('progressDots');
+            dots.innerHTML = words.map((_, i) => `
+                <div class="progress-dot ${i === currentWordIdx ? 'current' : ''} ${usedIdxs.includes(i) ? 'done' : ''}"></div>
+            `).join('');
+        }
+
+        // ВИМОВА СЛОВА
+        function speakWord() {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(currentWord.word.toLowerCase());
+            u.lang = 'uk-UA';
+            u.rate = 0.75;
+            u.pitch = 1.1;
+            window.speechSynthesis.speak(u);
+            setTimeout(() => {
+                const u2 = new SpeechSynthesisUtterance(currentWord.english.toLowerCase());
+                u2.lang = 'en-US';
+                u2.rate = 0.75;
+                u2.pitch = 1.1;
+                window.speechSynthesis.speak(u2);
+            }, 1600);
+        }
+
+        // НАСТУПНЕ СЛОВО
+        function nextWord() {
+            loadNewWord();
+        }
+
+        // ПОХВАЛА
+        function showPraise() {
+            const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+            document.getElementById('praiseEmoji').textContent = praise.emoji;
+            document.getElementById('praiseText').textContent = praise.text;
+            document.getElementById('praiseSubtext').textContent = praise.subtext;
+            document.getElementById('praiseStreak').textContent = streak;
+
+            document.getElementById('praiseModal').style.display = 'flex';
+
+            // Конфеті
+            createConfetti();
+
+            // Закрити через 3 сек
+            setTimeout(() => {
+                document.getElementById('praiseModal').style.display = 'none';
+                streak = 0;
+                document.getElementById('streak').textContent = '0';
+            }, 3000);
+        }
+
+        function closePraise(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('praiseModal').style.display = 'none';
+            streak = 0;
+            document.getElementById('streak').textContent = '0';
+        }
+
+        // КОНФЕТІ
+        function createConfetti() {
+            const colors = ['#ffd700', '#ff6b6b', '#a78bfa', '#34d399', '#60a5fa', '#f59e0b'];
+            for (let i = 0; i < 40; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.top = '-10px';
+                piece.style.width = '10px';
+                piece.style.height = '10px';
+                piece.style.background = colors[i % colors.length];
+                piece.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+                piece.style.animationDuration = (2 + Math.random()) + 's';
+                piece.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(piece);
+
+                setTimeout(() => piece.remove(), 3000);
+            }
+        }
+
+        // ПОВЕРНЕННЯ В МЕНЮ
+        function backToMenu() {
+            document.getElementById('game').classList.remove('active');
+            document.getElementById('menu').style.display = 'block';
+            streak = 0;
+            document.getElementById('streak').textContent = '0';
+        }
+
+        // ІНІЦІАЛІЗАЦІЯ
+        createStars();
+    </script>
+</body>
+</html>
